@@ -1,5 +1,10 @@
 # 08 — PhishLens: Zero-Day URL Threat Classifier
 
+## Preview
+
+![08-phishlens-url-threat-ml preview](assets/preview.png)
+
+
 **Domain:** Cybersecurity  
 **ML Approach:** Lexical & Shannon-Entropy URL feature extraction + Random Forest (15 bagged Gini-impurity Decision Trees).
 
