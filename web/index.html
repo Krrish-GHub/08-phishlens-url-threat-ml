@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhishLens — Random Forest URL Threat ML</title>
+  <style>
+    :root { --bg: #0b1120; --card: #111827; --border: #1f2937; --text: #f8fafc; --muted: #94a3b8; --accent: #fb7185; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 24px; }
+    .wrap { max-width: 880px; margin: 0 auto; }
+    h1 { margin: 0 0 4px; font-size: 1.5rem; }
+    .sub { color: var(--muted); margin-bottom: 18px; }
+    .row { display: flex; gap: 10px; margin-bottom: 12px; }
+    input { flex: 1; background: #090e1a; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+    button { background: var(--accent); color: #4c0519; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    button.ghost { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-top: 14px; }
+    .kv { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>PhishLens — Zero-Day URL Threat Classifier</h1>
+    <div class="sub">Lexical Shannon Entropy + Random Forest (15 Gini Decision Trees from Scratch)</div>
+    <div class="row">
+      <input id="urlInput" value="http://secure-paypal-login-update.com/verify/wallet" />
+      <button onclick="scan()">Scan URL</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="ghost" onclick="setUrl('https://github.com/tensorflow/tensorflow')">Try Safe URL</button>
+      <button class="ghost" onclick="setUrl('http://accounts-microsoft-verify-login.tk/signin')">Try Phishing URL</button>
+    </div>
+    <div class="card">
+      <div id="verdict" style="font-size:1.4rem;font-weight:700;margin-bottom:10px;">—</div>
+      <div id="feats"></div>
+    </div>
+  </div>
+  <script>
+    function setUrl(u) { document.getElementById('urlInput').value = u; scan(); }
+    async function scan() {
+      const url = document.getElementById('urlInput').value;
+      const res = await fetch('/api/scan', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ url }) });
+      const d = await res.json();
+      document.getElementById('verdict').textContent = `${d.verdict} — ${(d.phishing_probability*100).toFixed(1)}% (${d.tree_votes_phishing}/${d.total_trees} trees)`;
+      document.getElementById('feats').innerHTML = Object.entries(d.features).map(([k,v]) => `<div class="kv"><span>${k}</span><span>${v}</span></div>`).join('');
+    }
+    scan();
+  </script>
+</body>
+</html>
